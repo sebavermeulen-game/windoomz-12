@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Game Awards Bingo</title>
+<title>Game Awards Wishlist Bingo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: party game for a live broadcast night, playful but tidy.
-   IDEA: a real bingo card under a stage spotlight; you mark squares with a dauber.
+   IDEA: a wishlist bingo card under a stage spotlight; you mark squares with a dauber.
    PICTURE: the 5x5 card itself, large, with ink-blot daubs.
    COLOUR and TYPE: stage-dark ground, paper card, hot coral dauber ink; Archivo Black + Inter.
    LAYOUT: modest title, card centred, controls and log below; stacks naturally on phones. */
@@ -59,8 +59,8 @@ button.b:focus-visible{outline:3px solid var(--dab);outline-offset:2px}
 </head>
 <body>
 <main class="band">
- <h1>The Game Awards Bingo</h1>
- <p class="sub">Tap a square when it happens on the show. Five in a row — across, down or diagonal — and you shout it.</p>
+ <h1>The Game Awards Wishlist Bingo</h1>
+ <p class="sub">Everything we hope to see on the night. Tap a square when a wish comes true. Five in a row — across, down or diagonal — and you shout it.</p>
 
  <section class="card" aria-label="Bingo card">
   <div class="head" aria-hidden="true"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
@@ -77,35 +77,30 @@ button.b:focus-visible{outline:3px solid var(--dab);outline-offset:2px}
   <button class="b" id="copy">Copy card link</button>
  </div>
 
- <p class="note">Squares are drawn from a pool of 60 show-night staples. Your card and marks are kept in this browser. Share the card link so friends get the same squares.</p>
+ <p class="note">Squares are drawn from a wishlist of 60 hopes for the show, not confirmed announcements. Your card and marks are kept in this browser. Share the card link so friends get the same squares.</p>
 </main>
 
 <script>
 {
 const POOL=[
-"Reveal of a game that won't ship for 3+ years","A trailer ends with only a logo and a year","A trailer ends with \"Coming soon\"",
-"Shadow drop: \"available today\"","Remaster or remake announced","A sequel to a 10+ year old game",
-"Host jokes about the show running long","Winner gets played off by the music","Speech thanks the dev team's families",
-"Speech mentions crunch or layoffs","Award handed out in a 10-second montage","Hollywood actor promoting a movie",
-"Kojima appears","Celebrity clearly doesn't know the game they're presenting","Teary acceptance speech",
-"Someone says \"Let's go!\" on stage","A stage invader","Chat goes wild for a crossover reveal",
-"Live orchestra medley","A world-premiere song performance","Soulslike announced",
-"Extraction shooter announced","Live-service game announced","Trailer is all CGI, no gameplay",
-"\"In-engine\" in the fine print","Gameplay trailer with a fake UI","New IP from a famous studio",
-"Movie or TV adaptation announced","Indie wins over a big-budget game","GOTY winner was the early favourite",
-"A studio wins 3+ awards","Nintendo reveals something","Sony first-party reveal",
-"Xbox first-party reveal","Anime-style action RPG trailer","Horror game with a creepy kid",
-"Mobile game ad slot","Sponsor segment with a snack or drink","Host says \"world premiere\" 5+ times",
-"Speech cut off mid-sentence","Presenter mispronounces a name","Audio or video glitch on stream",
-"Developer in a hoodie wins","Sequel teased with a single image","Game Changer award tears",
-"Esports award handed out off-air","A fan-favourite character returns","Pre-show reveal outshines the main show",
-"Big name in a hat on stage","Show runs past 3 hours","Someone thanks the fans before the team",
-"Release date slips while on stage","A trailer ends in a cliffhanger fade to black","Multiplayer co-op game reveal",
-"Speech mentions game preservation","Voice actor wins Best Performance","\"One more thing\" final reveal",
-"Viral meme moment","A trophy gets fumbled","Nominee visibly shocked to win"
+"Half-Life 3, at last","The Elder Scrolls VI trailer","Witcher 4 gameplay","Witcher 4 release date",
+"Bloodborne remaster or PC port","Portal 3","Left 4 Dead 3","Persona 6 reveal",
+"Kingdom Hearts IV release date","Next Mass Effect trailer","Star Wars KOTOR remake resurfaces","Intergalactic release date",
+"A new Zelda tease","A brand-new Nintendo IP","Metroid news","A new F-Zero",
+"Hollow Knight content we didn't expect","Team Cherry on stage","Okami sequel footage","A new Hideo Kojima trailer",
+"FromSoftware reveals a new game","Elden Ring follow-up","A new Sekiro","Silent Hill news",
+"Resident Evil reveal","Classic Resident Evil remake","Final Fantasy remake part 3 date","Dragon Quest news",
+"Valve shows up at all","Blizzard reveals a new IP","A new StarCraft game","Splinter Cell remake footage",
+"Prince of Persia return","A Titanfall 3 tease","Shadow drop of something we wanted","Our GOTY pick wins",
+"Our favourite indie wins an award","A small team beats a AAA studio","A great speech that isn't played off","Speech that calls out crunch",
+"Composer of our favourite soundtrack wins","Our favourite performance wins","A surprise co-op game reveal","A good-looking new sci-fi IP",
+"Couch co-op is back","A cult classic gets a sequel","Retro remaster done right","A game out the same night it's announced",
+"Trailer with real gameplay, not CGI","A release date that's 2027 or sooner","A Hades-style indie hit reveal","A beloved studio's comeback",
+"Fan-favourite character returns","Crossover we've been begging for","Old franchise rises from the dead","A trailer that gets a standing ovation",
+"Show ends on a jaw-dropping reveal","No live-service shooter reveals","Under 3 hours total","Kojima and Keighley hug"
 ];
 const $=id=>document.getElementById(id);
-const K='tga-bingo-v1';
+const K='tga-wish-bingo-v1';
 const LINES=[];for(let i=0;i<5;i++){LINES.push([0,1,2,3,4].map(j=>i*5+j));LINES.push([0,1,2,3,4].map(j=>j*5+i))}
 LINES.push([0,6,12,18,24],[4,8,12,16,20]);
 let st,hist=[];
