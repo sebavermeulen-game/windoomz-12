@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Awards Bingo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: party game for a live broadcast night, playful but tidy.
+   IDEA: a real bingo card under a stage spotlight; you mark squares with a dauber.
+   PICTURE: the 5x5 card itself, large, with ink-blot daubs.
+   COLOUR and TYPE: stage-dark ground, paper card, hot coral dauber ink; Archivo Black + Inter.
+   LAYOUT: modest title, card centred, controls and log below; stacks naturally on phones. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef0f6,#0b1020);--ink:light-dark(#121528,#eef0f8);--muted:light-dark(#5a5f78,#9aa1bd);
+ --card:light-dark(#ffffff,#f7f4ec);--cardink:#14172a;--line:#d9d4c6;
+ --dab:#ff3d5a;--dab2:#ff7a45;--free:#1c2350}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;
+ background-image:radial-gradient(ellipse 60% 45% at 50% 0%,light-dark(#ffffff,#2a3366) 0%,transparent 70%);min-height:100vh}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:900px;margin:0 auto}
+h1{font:400 clamp(32px,6vw,52px)/1.05 "Archivo Black",Impact,sans-serif;margin:0 0 8px;text-wrap:balance;text-align:center}
+.sub{color:var(--muted);text-align:center;margin:0 auto 24px;max-width:60ch}
+.card{background:var(--card);color:var(--cardink);border-radius:18px;padding:clamp(10px,2vw,18px);
+ box-shadow:0 30px 60px -20px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.06);max-width:720px;margin:0 auto}
+.head{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.head span{font:400 clamp(22px,5vw,40px)/1 "Archivo Black",sans-serif;text-align:center;color:var(--free);padding:4px 0}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.sq{position:relative;aspect-ratio:1;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--cardink);
+ font:600 clamp(10.5px,1.9vw,14px)/1.2 Inter,sans-serif;padding:6px;display:flex;align-items:center;justify-content:center;
+ text-align:center;cursor:pointer;overflow:hidden;hyphens:auto;overflow-wrap:anywhere}
+.sq:hover{border-color:#a8a08a}
+.sq:focus-visible{outline:3px solid var(--dab);outline-offset:2px}
+.sq span{position:relative;z-index:1}
+.sq::after{content:"";position:absolute;width:82%;aspect-ratio:1;border-radius:47% 53% 50% 50%/52% 46% 54% 48%;
+ background:radial-gradient(circle at 35% 30%,var(--dab2),var(--dab) 60%);opacity:0;transform:scale(.4) rotate(-20deg);
+ transition:transform .22s cubic-bezier(.3,1.6,.5,1),opacity .15s;mix-blend-mode:multiply}
+.sq[aria-pressed=true]::after{opacity:.78;transform:scale(1) rotate(var(--r,8deg))}
+.sq.free{background:var(--free);color:#fff;border-color:var(--free);font-family:"Archivo Black",sans-serif;cursor:default}
+.sq.free::after{display:none}
+.sq.win{border-color:var(--dab);box-shadow:inset 0 0 0 2px var(--dab)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:22px auto 0;max-width:720px}
+button.b{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;
+ background:transparent;color:var(--ink);cursor:pointer}
+button.b.p{background:var(--dab);border-color:var(--dab);color:#fff}
+button.b:focus-visible{outline:3px solid var(--dab);outline-offset:2px}
+.stat{text-align:center;margin:16px 0 0;color:var(--muted);min-height:1.5em}
+.stat b{color:var(--ink)}
+.banner{font:400 clamp(28px,6vw,44px)/1 "Archivo Black",sans-serif;color:var(--dab);text-align:center;margin:18px 0 0;
+ min-height:1em;letter-spacing:.02em}
+.banner.go{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.note{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
+@media (prefers-reduced-motion:reduce){.sq::after{transition:none}.banner.go{animation:none}}
+@media(max-width:600px){.grid,.head{gap:4px}.sq{padding:3px;border-radius:7px}}
+</style>
+</head>
+<body>
+<main class="band">
+ <h1>The Game Awards Bingo</h1>
+ <p class="sub">Tap a square when it happens on the show. Five in a row — across, down or diagonal — and you shout it.</p>
+
+ <section class="card" aria-label="Bingo card">
+  <div class="head" aria-hidden="true"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
+  <div class="grid" id="grid" role="grid"></div>
+ </section>
+
+ <div class="banner" id="banner" aria-live="polite"></div>
+ <p class="stat" id="stat"></p>
+
+ <div class="bar">
+  <button class="b p" id="new">New card</button>
+  <button class="b" id="clear">Clear marks</button>
+  <button class="b" id="undo">Undo</button>
+  <button class="b" id="copy">Copy card link</button>
+ </div>
+
+ <p class="note">Squares are drawn from a pool of 60 show-night staples. Your card and marks are kept in this browser. Share the card link so friends get the same squares.</p>
+</main>
+
+<script>
+{
+const POOL=[
+"Reveal of a game that won't ship for 3+ years","A trailer ends with only a logo and a year","A trailer ends with \"Coming soon\"",
+"Shadow drop: \"available today\"","Remaster or remake announced","A sequel to a 10+ year old game",
+"Host jokes about the show running long","Winner gets played off by the music","Speech thanks the dev team's families",
+"Speech mentions crunch or layoffs","Award handed out in a 10-second montage","Hollywood actor promoting a movie",
+"Kojima appears","Celebrity clearly doesn't know the game they're presenting","Teary acceptance speech",
+"Someone says \"Let's go!\" on stage","A stage invader","Chat goes wild for a crossover reveal",
+"Live orchestra medley","A world-premiere song performance","Soulslike announced",
+"Extraction shooter announced","Live-service game announced","Trailer is all CGI, no gameplay",
+"\"In-engine\" in the fine print","Gameplay trailer with a fake UI","New IP from a famous studio",
+"Movie or TV adaptation announced","Indie wins over a big-budget game","GOTY winner was the early favourite",
+"A studio wins 3+ awards","Nintendo reveals something","Sony first-party reveal",
+"Xbox first-party reveal","Anime-style action RPG trailer","Horror game with a creepy kid",
+"Mobile game ad slot","Sponsor segment with a snack or drink","Host says \"world premiere\" 5+ times",
+"Speech cut off mid-sentence","Presenter mispronounces a name","Audio or video glitch on stream",
+"Developer in a hoodie wins","Sequel teased with a single image","Game Changer award tears",
+"Esports award handed out off-air","A fan-favourite character returns","Pre-show reveal outshines the main show",
+"Big name in a hat on stage","Show runs past 3 hours","Someone thanks the fans before the team",
+"Release date slips while on stage","A trailer ends in a cliffhanger fade to black","Multiplayer co-op game reveal",
+"Speech mentions game preservation","Voice actor wins Best Performance","\"One more thing\" final reveal",
+"Viral meme moment","A trophy gets fumbled","Nominee visibly shocked to win"
+];
+const $=id=>document.getElementById(id);
+const K='tga-bingo-v1';
+const LINES=[];for(let i=0;i<5;i++){LINES.push([0,1,2,3,4].map(j=>i*5+j));LINES.push([0,1,2,3,4].map(j=>j*5+i))}
+LINES.push([0,6,12,18,24],[4,8,12,16,20]);
+let st,hist=[];
+
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function deal(seed){const r=rng(seed),idx=POOL.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+ const pick=idx.slice(0,24);pick.splice(12,0,-1);return pick}
+function fresh(seed){return{seed,cells:deal(seed),marks:Array(25).fill(false).map((_,i)=>i===12)}}
+function save(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
+function load(){
+ const h=location.hash.match(/^#card([0-9]+)$/);
+ let s=null;try{s=JSON.parse(localStorage.getItem(K))}catch(e){}
+ if(h){const seed=+h[1];return s&&s.seed===seed?s:fresh(seed)}
+ if(s&&Array.isArray(s.cells)&&s.cells.length===25)return s;
+ return fresh(Math.floor(Math.random()*1e9));
+}
+function setHash(){try{history.replaceState(null,'','#card'+st.seed)}catch(e){}}
+
+function render(){
+ const wins=LINES.filter(l=>l.every(i=>st.marks[i]));const winSet=new Set(wins.flat());
+ $('grid').innerHTML=st.cells.map((c,i)=>{
+  const free=c===-1,txt=free?'FREE':POOL[c],rot=((i*37)%24)-12;
+  return `<button class="sq${free?' free':''}${winSet.has(i)?' win':''}" role="gridcell" data-i="${i}" aria-pressed="${st.marks[i]}" style="--r:${rot}deg"${free?' aria-disabled="true"':''}><span></span></button>`
+ }).join('');
+ [...$('grid').children].forEach((b,i)=>b.firstChild.textContent=st.cells[i]===-1?'FREE':POOL[st.cells[i]]);
+ const n=st.marks.filter(Boolean).length-1;
+ $('stat').innerHTML=`<b>${n}</b> of 24 marked · <b>${wins.length}</b> line${wins.length===1?'':'s'}`;
+ const ban=$('banner'),msg=wins.length===0?'':wins.length===1?'BINGO!':wins.length===12?'BLACKOUT!':`BINGO ×${wins.length}`;
+ if(ban.textContent!==msg){ban.textContent=msg;ban.classList.remove('go');void ban.offsetWidth;if(msg)ban.classList.add('go')}
+ $('undo').disabled=!hist.length;$('undo').style.opacity=hist.length?1:.45;
+}
+
+$('grid').addEventListener('click',e=>{
+ const b=e.target.closest('.sq');if(!b)return;const i=+b.dataset.i;if(i===12)return;
+ hist.push(st.marks.slice());st.marks[i]=!st.marks[i];save();render();
+});
+$('new').addEventListener('click',()=>{hist.push(null);hist=[];st=fresh(Math.floor(Math.random()*1e9));setHash();save();render()});
+$('clear').addEventListener('click',()=>{hist.push(st.marks.slice());st.marks=st.marks.map((_,i)=>i===12);save();render()});
+$('undo').addEventListener('click',()=>{const m=hist.pop();if(m){st.marks=m;save();render()}});
+$('copy').addEventListener('click',async()=>{
+ const url=location.href.split('#')[0]+'#card'+st.seed,btn=$('copy');
+ try{await navigator.clipboard.writeText(url);btn.textContent='Copied'}catch(e){btn.textContent='Card #'+st.seed}
+ setTimeout(()=>btn.textContent='Copy card link',2000);
+});
+addEventListener('hashchange',()=>{hist=[];st=load();save();render()});
+
+st=load();setHash();save();render();
+}
+</script>
+</body>
+</html>
